@@ -20,47 +20,42 @@ class CategoryController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|max:255',
+        $request->validate([
+            'name' => 'required|string|max:255',
+        ], [
+            'name.required' => 'Nama category wajib diisi.',
         ]);
 
-        Category::create($validated);
+        Category::create([
+            'name' => $request->name,
+        ]);
 
-        return redirect()->route('categories.index')
-            ->with('success', 'Kategori berhasil ditambahkan.');
+        return redirect()->route('categories.index')->with('success', 'Category berhasil ditambahkan.');
     }
 
-    public function show(string $id)
+    public function edit(Category $category)
     {
-        $category = Category::findOrFail($id);
-        return view('categories.show', compact('category'));
-    }
-
-    public function edit(string $id)
-    {
-        $category = Category::findOrFail($id);
         return view('categories.edit', compact('category'));
     }
 
-    public function update(Request $request, string $id)
+    public function update(Request $request, Category $category)
     {
-        $validated = $request->validate([
-            'name' => 'required|max:255',
+        $request->validate([
+            'name' => 'required|string|max:255',
+        ], [
+            'name.required' => 'Nama category wajib diisi.',
         ]);
 
-        $category = Category::findOrFail($id);
-        $category->update($validated);
+        $category->update([
+            'name' => $request->name,
+        ]);
 
-        return redirect()->route('categories.index')
-            ->with('success', 'Kategori berhasil diperbarui.');
+        return redirect()->route('categories.index')->with('success', 'Category berhasil diperbarui.');
     }
 
-    public function destroy(string $id)
+    public function destroy(Category $category)
     {
-        $category = Category::findOrFail($id);
         $category->delete();
-
-        return redirect()->route('categories.index')
-            ->with('success', 'Kategori berhasil dihapus.');
+        return redirect()->route('categories.index')->with('success', 'Category berhasil dihapus.');
     }
 }

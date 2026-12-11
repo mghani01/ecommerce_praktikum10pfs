@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Category;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -15,52 +16,59 @@ class ProductController extends Controller
 
     public function create()
     {
-        return view('products.create');
+        $categories = Category::all();
+        return view('products.create', compact('categories'));
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|max:255',
+        $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'name'        => 'required|string|max:255',
+            'price'       => 'required|numeric|min:0',
+            'stock'       => 'required|integer|min:0',
+            'description' => 'nullable|string',
+        ], [
+            'category_id.required' => 'Category produk wajib dipilih.',
+            'name.required'        => 'Nama produk wajib diisi.',
+            'price.required'       => 'Harga produk wajib diisi.',
+            'stock.required'       => 'Stok produk wajib diisi.',
         ]);
 
-        Product::create($validated);
+        Product::create($request->all());
 
-        return redirect()->route('products.index')
-            ->with('success', 'Produk berhasil ditambahkan.');
+        return redirect()->route('products.index')->with('success', 'Produk berhasil ditambahkan.');
     }
 
-    public function show(string $id)
+    public function edit(Product $product)
     {
-        $product = Product::findOrFail($id);
-        return view('products.show', compact('product'));
+        $categories = Category::all();
+        return view('products.edit', compact('product', 'categories'));
     }
 
-    public function edit(string $id)
+    public function update(Request $request, Product $product)
     {
-        $product = Product::findOrFail($id);
-        return view('products.edit', compact('product'));
-    }
-
-    public function update(Request $request, string $id)
-    {
-        $validated = $request->validate([
-            'name' => 'required|max:255',
+        $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'name'        => 'required|string|max:255',
+            'price'       => 'required|numeric|min:0',
+            'stock'       => 'required|integer|min:0',
+            'description' => 'nullable|string',
+        ], [
+            'category_id.required' => 'Category produk wajib dipilih.',
+            'name.required'        => 'Nama produk wajib diisi.',
+            'price.required'       => 'Harga produk wajib diisi.',
+            'stock.required'       => 'Stok produk wajib diisi.',
         ]);
 
-        $product = Product::findOrFail($id);
-        $product->update($validated);
+        $product->update($request->all());
 
-        return redirect()->route('products.index')
-            ->with('success', 'Produk berhasil diperbarui.');
+        return redirect()->route('products.index')->with('success', 'Produk berhasil diperbarui.');
     }
 
-    public function destroy(string $id)
+    public function destroy(Product $product)
     {
-        $product = Product::findOrFail($id);
         $product->delete();
-
-        return redirect()->route('products.index')
-            ->with('success', 'Produk berhasil dihapus.');
+        return redirect()->route('products.index')->with('success', 'Produk berhasil dihapus.');
     }
 }
